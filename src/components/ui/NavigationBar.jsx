@@ -1,0 +1,39 @@
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '@/hooks/useAuth'
+
+export function NavigationBar() {
+  const { user, signOut } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = async () => {
+    await signOut()
+    navigate('/login')
+  }
+
+  return (
+    <nav className="bg-gray-900 border-b border-gray-800 px-6 py-3">
+      <div className="max-w-7xl mx-auto flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <span className="text-xl font-bold text-white">VR Shop</span>
+          <span className="text-xs bg-indigo-600/30 text-indigo-300 px-2 py-0.5 rounded-full font-medium">
+            Beta
+          </span>
+        </div>
+
+        <div className="flex items-center gap-4">
+          {user && (
+            <span className="text-sm text-gray-400">
+              {user.email}
+            </span>
+          )}
+          <button
+            onClick={handleLogout}
+            className="text-sm text-gray-400 hover:text-white transition-colors"
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </nav>
+  )
+}
