@@ -91,7 +91,7 @@ function AccentLight({ position, color }) {
   )
 }
 
-function ShopContents({ shopColor, products, shopName }) {
+function ShopContents({ shopColor, products, shopName, shopTheme }) {
   return (
     <>
       <fog attach="fog" args={['#05050a', 12, 35]} />
@@ -119,8 +119,8 @@ function ShopContents({ shopColor, products, shopName }) {
       {/* Floating dust particles */}
       <FloatingParticles />
 
-      {/* Sparkle accents */}
-      <Sparkles count={80} scale={[16, 6, 16]} size={2} speed={0.3} opacity={0.3} color={shopColor} />
+      {/* Subtle sparkle accents */}
+      <Sparkles count={30} scale={[16, 6, 16]} size={3} speed={0.2} opacity={0.15} color={shopColor} />
 
       {/* Shelves */}
       <ShelfUnit position={[-6, 0, -8]} />
@@ -130,7 +130,7 @@ function ShopContents({ shopColor, products, shopName }) {
 
       {/* Products */}
       {products.map((product) => (
-        <ProductOnShelf key={product.id} product={product} />
+        <ProductOnShelf key={product.id} product={product} shopTheme={shopTheme} />
       ))}
 
       {/* Camera controls */}
@@ -161,7 +161,7 @@ function ShopContents({ shopColor, products, shopName }) {
   )
 }
 
-export function ShopScene({ shopColor, products, shopName }) {
+export function ShopScene({ shopColor, products, shopName, shopTheme }) {
   return (
     <Canvas
       camera={{ position: [0, 4, 8], fov: 50 }}
@@ -170,7 +170,7 @@ export function ShopScene({ shopColor, products, shopName }) {
       shadows
     >
       <color attach="background" args={['#05050a']} />
-      <ShopContents shopColor={shopColor} products={products} shopName={shopName} />
+      <ShopContents shopColor={shopColor} products={products} shopName={shopName} shopTheme={shopTheme} />
     </Canvas>
   )
 }
