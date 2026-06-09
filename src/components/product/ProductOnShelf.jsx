@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Html } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useUiStore } from '@/store/uiStore'
-import { SHELF_POSITIONS, BOTTOM_SHELF_POSITIONS } from '@/utils/constants'
+import { SHELF_POSITIONS } from '@/utils/constants'
 import { formatCurrency } from '@/utils/formatCurrency'
 
 const THEME_COLORS = {
@@ -467,7 +467,7 @@ export function ProductOnShelf({ product, shopTheme }) {
   const setSelectedProduct = useUiStore((state) => state.setSelectedProduct)
   const [isHovered, setIsHovered] = useState(false)
   const accentColor = THEME_COLORS[shopTheme] ?? '#44bb66'
-  const position = SHELF_POSITIONS[product.shelf_position] ?? BOTTOM_SHELF_POSITIONS[product.shelf_position] ?? SHELF_POSITIONS[1]
+  const position = SHELF_POSITIONS[product.shelf_position] ?? SHELF_POSITIONS[1]
   const ProductModel = getProductModel(product.name)
 
   return (
