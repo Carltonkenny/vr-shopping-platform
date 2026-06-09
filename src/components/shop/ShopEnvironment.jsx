@@ -1,190 +1,200 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 
 function hexToRgb(hex) {
   const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
   if (!result) return { r: 26, g: 26, b: 46 }
-  return {
-    r: parseInt(result[1], 16),
-    g: parseInt(result[2], 16),
-    b: parseInt(result[3], 16),
-  }
+  return { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) }
 }
 
-function darken(hex, amount) {
+function darken(hex, amt) {
   const { r, g, b } = hexToRgb(hex)
-  return `rgb(${Math.max(0, r - amount)}, ${Math.max(0, g - amount)}, ${Math.max(0, b - amount)})`
+  return `rgb(${Math.max(0, r - amt)}, ${Math.max(0, g - amt)}, ${Math.max(0, b - amt)})`
 }
 
-function lighten(hex, amount) {
+function lighten(hex, amt) {
   const { r, g, b } = hexToRgb(hex)
-  return `rgb(${Math.min(255, r + amount)}, ${Math.min(255, g + amount)}, ${Math.min(255, b + amount)})`
+  return `rgb(${Math.min(255, r + amt)}, ${Math.min(255, g + amt)}, ${Math.min(255, b + amt)})`
+}
+
+function WallPanel({ position, size, color }) {
+  return (
+    <mesh position={position}>
+      <boxGeometry args={size} />
+      <meshStandardMaterial color={color} roughness={0.35} metalness={0.15} />
+    </mesh>
+  )
+}
+
+function FloorTile({ position, color }) {
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={position} receiveShadow>
+      <planeGeometry args={[2.2, 2.2]} />
+      <meshStandardMaterial color={color} roughness={0.55} metalness={0.08} />
+    </mesh>
+  )
+}
+
+function NeonStrip({ position, rotation, length, color }) {
+  const ref = useRef()
+  useFrame((state) => {
+    if (ref.current) {
+      ref.current.material.emissiveIntensity = 1 + Math.sin(state.clock.elapsedTime * 2 + position[0]) * 0.4
+    }
+  })
+  return (
+    <mesh ref={ref} position={position} rotation={rotation}>
+      <boxGeometry args={length} />
+      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1} roughness={0.1} metalness={0.1} />
+    </mesh>
+  )
 }
 
 export function ShopEnvironment({ shopColor }) {
-  const wallColor = useMemo(() => darken(shopColor, 50), [shopColor])
-  const wallAccent = useMemo(() => darken(shopColor, 90), [shopColor])
-  const floorDark = useMemo(() => darken(shopColor, 70), [shopColor])
-  const floorLight = useMemo(() => lighten(shopColor, 5), [shopColor])
-  const trimColor = useMemo(() => lighten(shopColor, 60), [shopColor])
-  const entryColor = useMemo(() => lighten(shopColor, 80), [shopColor])
+  const W = 20; const D = 22; const H = 10
+  const HW = W / 2; const HD = D / 2
 
-  const ROOM_W = 16
-  const ROOM_D = 18
-  const ROOM_H = 8
-  const HW = ROOM_W / 2
-  const HD = ROOM_D / 2
+  const wallBase = useMemo(() => darken(shopColor, 60), [shopColor])
+  const wallPanel = useMemo(() => darken(shopColor, 90), [shopColor])
+  const trimGlow = useMemo(() => lighten(shopColor, 80), [shopColor])
+  const floorA = useMemo(() => darken(shopColor, 80), [shopColor])
+  const floorB = useMemo(() => darken(shopColor, 50), [shopColor])
 
   const tiles = useMemo(() => {
     const t = []
-    for (let x = -7; x < 7; x += 2) {
-      for (let z = -8; z < 8; z += 2) {
+    for (let x = -9; x < 9; x += 2) {
+      for (let z = -10; z < 10; z += 2) {
         t.push({
-          position: [x + 1, 0, z + 0.5],
-          color: (Math.abs(x) + Math.abs(z)) % 4 === 0 ? floorLight : floorDark,
+          pos: [x + 1, 0, z + 1],
+          color: (Math.abs(Math.floor(x / 2)) + Math.abs(Math.floor(z / 2))) % 3 === 0 ? floorB : floorA,
         })
       }
     }
     return t
-  }, [floorDark, floorLight])
+  }, [floorA, floorB])
 
   return (
     <group>
-      {/* === LARGE FLOOR (extends beyond walls to prevent black edges) === */}
-      {tiles.map((tile, i) => (
-        <mesh key={`tile-${i}`} rotation={[-Math.PI / 2, 0, 0]} position={tile.position} receiveShadow>
-          <planeGeometry args={[2, 2]} />
-          <meshStandardMaterial color={tile.color} roughness={0.6} metalness={0.05} />
-        </mesh>
+      {/* ============= FLOOR ============= */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
+        <planeGeometry args={[W, D]} />
+        <meshStandardMaterial color="#0a0a0f" roughness={0.8} />
+      </mesh>
+      {tiles.map((t, i) => (
+        <FloorTile key={`tile-${i}`} position={t.pos} color={t.color} />
       ))}
 
-      {/* === BACK WALL (-z) === */}
-      <mesh position={[0, ROOM_H / 2, -HD]} receiveShadow>
-        <boxGeometry args={[ROOM_W, ROOM_H, 0.3]} />
-        <meshStandardMaterial color={wallColor} roughness={0.5} />
-      </mesh>
+      {/* Floor border glow line */}
+      <NeonStrip position={[0, 0.0, -(HD - 0.3)]} rotation={[0, 0, 0]} length={[W - 1, 0.03, 0.06]} color={trimGlow} />
+      <NeonStrip position={[0, 0.0, HD - 0.3]} rotation={[0, 0, 0]} length={[W - 1, 0.03, 0.06]} color={trimGlow} />
 
-      {/* Back wall decorative panels */}
-      {[-5, -1.5, 2, 5.5].map((x) => (
-        <mesh key={`panel-back-${x}`} position={[x, ROOM_H * 0.35, -(HD - 0.16)]}>
-          <boxGeometry args={[2.6, ROOM_H * 0.55, 0.02]} />
-          <meshStandardMaterial color={wallAccent} roughness={0.4} metalness={0.1} />
-        </mesh>
+      {/* ============= BACK WALL (z=-11) ============= */}
+      <WallPanel position={[0, H / 2, -HD]} size={[W, H, 0.3]} color={wallBase} />
+
+      {/* Back wall feature panels */}
+      {[-6.5, -2.5, 2, 6].map((x) => (
+        <WallPanel key={`bp-${x}`} position={[x, H * 0.38, -(HD - 0.17)]} size={[3.2, H * 0.52, 0.03]} color={wallPanel} />
       ))}
 
-      {/* === LEFT WALL (-x) === */}
-      <mesh position={[-HW, ROOM_H / 2, 0]} receiveShadow>
-        <boxGeometry args={[0.3, ROOM_H, ROOM_D]} />
-        <meshStandardMaterial color={wallColor} roughness={0.5} />
-      </mesh>
+      {/* Horizontal trim on back wall */}
+      <NeonStrip position={[0, 0.3, -(HD - 0.17)]} rotation={[0, 0, 0]} length={[W - 2, 0.04, 0.04]} color={trimGlow} />
+      <NeonStrip position={[0, H - 0.3, -(HD - 0.17)]} rotation={[0, 0, 0]} length={[W - 2, 0.04, 0.04]} color={trimGlow} />
 
-      {[-6, -2, 2, 6].map((z) => (
-        <mesh key={`alcove-l-${z}`} position={[-(HW - 0.16), ROOM_H * 0.35, z]}>
-          <boxGeometry args={[0.02, ROOM_H * 0.5, 2.8]} />
-          <meshStandardMaterial color={wallAccent} roughness={0.4} metalness={0.1} />
-        </mesh>
+      {/* ============= LEFT WALL (x=-10) ============= */}
+      <WallPanel position={[-HW, H / 2, 0]} size={[0.3, H, D]} color={wallBase} />
+
+      {[-8, -4, 0, 4, 8].map((z) => (
+        <WallPanel
+          key={`lw-${z}`}
+          position={[-(HW - 0.17), H * 0.38, z]}
+          size={[0.03, H * 0.45, 3.2]}
+          color={wallPanel}
+        />
       ))}
 
-      {/* === RIGHT WALL (+x) === */}
-      <mesh position={[HW, ROOM_H / 2, 0]} receiveShadow>
-        <boxGeometry args={[0.3, ROOM_H, ROOM_D]} />
-        <meshStandardMaterial color={wallColor} roughness={0.5} />
-      </mesh>
+      <NeonStrip position={[-(HW - 0.17), 0.3, 0]} rotation={[0, 0, 0]} length={[0.04, 0.04, D - 2]} color={trimGlow} />
 
-      {[-6, -2, 2, 6].map((z) => (
-        <mesh key={`alcove-r-${z}`} position={[HW - 0.16, ROOM_H * 0.35, z]}>
-          <boxGeometry args={[0.02, ROOM_H * 0.5, 2.8]} />
-          <meshStandardMaterial color={wallAccent} roughness={0.4} metalness={0.1} />
-        </mesh>
+      {/* ============= RIGHT WALL (x=10) ============= */}
+      <WallPanel position={[HW, H / 2, 0]} size={[0.3, H, D]} color={wallBase} />
+
+      {[-8, -4, 0, 4, 8].map((z) => (
+        <WallPanel
+          key={`rw-${z}`}
+          position={[HW - 0.17, H * 0.38, z]}
+          size={[0.03, H * 0.45, 3.2]}
+          color={wallPanel}
+        />
       ))}
 
-      {/* === FRONT WALL (+z) with entrance === */}
-      {/* Front wall left segment */}
-      <mesh position={[-4.5, ROOM_H / 2, HD]}>
-        <boxGeometry args={[7, ROOM_H, 0.3]} />
-        <meshStandardMaterial color={wallColor} roughness={0.5} />
-      </mesh>
+      <NeonStrip position={[HW - 0.17, 0.3, 0]} rotation={[0, 0, 0]} length={[0.04, 0.04, D - 2]} color={trimGlow} />
 
-      {/* Front wall right segment */}
-      <mesh position={[4.5, ROOM_H / 2, HD]}>
-        <boxGeometry args={[7, ROOM_H, 0.3]} />
-        <meshStandardMaterial color={wallColor} roughness={0.5} />
-      </mesh>
+      {/* ============= FRONT WALL (z=11) with entrance ============= */}
+      <WallPanel position={[-4.5, H / 2, HD]} size={[7, H, 0.3]} color={wallBase} />
+      <WallPanel position={[4.5, H / 2, HD]} size={[7, H, 0.3]} color={wallBase} />
+      <WallPanel position={[0, H - 1, HD]} size={[6, 2, 0.3]} color={wallBase} />
 
-      {/* Front wall top segment (above entrance) */}
-      <mesh position={[0, 7, HD]}>
-        <boxGeometry args={[8, 2, 0.3]} />
-        <meshStandardMaterial color={wallColor} roughness={0.5} />
-      </mesh>
-
-      {/* === ENTRANCE ARCHWAY === */}
+      {/* ============= ENTRANCE ARCHWAY ============= */}
       {/* Left pillar */}
-      <mesh position={[-3.2, 2.5, HD + 0.2]}>
-        <boxGeometry args={[0.3, 5, 0.15]} />
-        <meshStandardMaterial color={entryColor} roughness={0.3} metalness={0.4} emissive={entryColor} emissiveIntensity={0.1} />
+      <mesh position={[-3.5, 2.8, HD + 0.15]}>
+        <boxGeometry args={[0.35, 5.6, 0.2]} />
+        <meshStandardMaterial color={trimGlow} roughness={0.2} metalness={0.5} emissive={trimGlow} emissiveIntensity={0.15} />
       </mesh>
       {/* Right pillar */}
-      <mesh position={[3.2, 2.5, HD + 0.2]}>
-        <boxGeometry args={[0.3, 5, 0.15]} />
-        <meshStandardMaterial color={entryColor} roughness={0.3} metalness={0.4} emissive={entryColor} emissiveIntensity={0.1} />
+      <mesh position={[3.5, 2.8, HD + 0.15]}>
+        <boxGeometry args={[0.35, 5.6, 0.2]} />
+        <meshStandardMaterial color={trimGlow} roughness={0.2} metalness={0.5} emissive={trimGlow} emissiveIntensity={0.15} />
       </mesh>
-      {/* Arch top bar */}
-      <mesh position={[0, 5.05, HD + 0.2]}>
-        <boxGeometry args={[6.7, 0.25, 0.15]} />
-        <meshStandardMaterial color={entryColor} roughness={0.3} metalness={0.4} emissive={entryColor} emissiveIntensity={0.1} />
-      </mesh>
-
-      {/* === CEILING === */}
-      <mesh position={[0, ROOM_H, 0]}>
-        <boxGeometry args={[ROOM_W, 0.15, ROOM_D]} />
-        <meshStandardMaterial color="#18181b" roughness={0.5} />
+      {/* Arch top */}
+      <mesh position={[0, 5.65, HD + 0.15]}>
+        <boxGeometry args={[7.35, 0.3, 0.2]} />
+        <meshStandardMaterial color={trimGlow} roughness={0.2} metalness={0.5} emissive={trimGlow} emissiveIntensity={0.15} />
       </mesh>
 
-      {/* Ceiling beams */}
-      {[-4.5, 0, 4.5].map((x) => (
-        <mesh key={`beam-${x}`} position={[x, ROOM_H - 0.15, 0]}>
-          <boxGeometry args={[0.8, 0.15, ROOM_D - 0.5]} />
-          <meshStandardMaterial color="#27272a" roughness={0.5} metalness={0.1} />
+      {/* Entrance glow lights */}
+      <NeonStrip position={[-3.3, 5.5, HD + 0.1]} rotation={[0, 0, Math.PI / 2]} length={[0.04, 0.8, 0.04]} color="#ffffff" />
+
+      {/* ============= CEILING ============= */}
+      <mesh position={[0, H, 0]} receiveShadow>
+        <boxGeometry args={[W, 0.15, D]} />
+        <meshStandardMaterial color="#111115" roughness={0.5} metalness={0.1} />
+      </mesh>
+
+      {/* Ceiling coffered beams */}
+      {[-6, -2, 2, 6].map((x) => (
+        <mesh key={`cbeam-${x}`} position={[x, H - 0.1, 0]}>
+          <boxGeometry args={[0.8, 0.2, D - 1]} />
+          <meshStandardMaterial color="#1a1a22" roughness={0.6} metalness={0.1} />
         </mesh>
       ))}
 
-      {/* Ceiling lights */}
-      {[-5, -1.5, 2, 5.5].map((x) =>
-        [-5, -1.5, 2, 5.5].map((z) => (
-          <group key={`clight-${x}-${z}`}>
-            <mesh position={[x, ROOM_H - 0.1, z]}>
-              <boxGeometry args={[0.7, 0.04, 0.25]} />
-              <meshStandardMaterial color="#52525b" roughness={0.2} metalness={0.8} />
+      {/* Ceiling light panels */}
+      {[-6, 0, 6].map((x) =>
+        [-7, -3, 1, 5].map((z) => (
+          <group key={`ceil-${x}-${z}`}>
+            <mesh position={[x, H - 0.08, z]}>
+              <boxGeometry args={[0.6, 0.04, 0.2]} />
+              <meshStandardMaterial color="#444" roughness={0.2} metalness={0.8} />
             </mesh>
-            <mesh position={[x, ROOM_H - 0.15, z]}>
-              <boxGeometry args={[0.5, 0.06, 0.15]} />
-              <meshStandardMaterial
-                color="#fff8e7"
-                emissive="#fff8e7"
-                emissiveIntensity={0.4}
-                roughness={0.1}
-              />
+            <mesh position={[x, H - 0.12, z]}>
+              <boxGeometry args={[0.4, 0.05, 0.12]} />
+              <meshStandardMaterial color="#fffaf0" emissive="#fffaf0" emissiveIntensity={0.5} roughness={0.08} />
             </mesh>
           </group>
         ))
       )}
 
-      {/* === BASEBOARD TRIM === */}
-      <mesh position={[0, 0.2, -(HD - 0.05)]}>
-        <boxGeometry args={[ROOM_W - 0.5, 0.12, 0.1]} />
-        <meshStandardMaterial color={trimColor} roughness={0.3} metalness={0.3} />
-      </mesh>
-      <mesh position={[0, 0.2, HD - 0.05]}>
-        <boxGeometry args={[ROOM_W - 0.5, 0.12, 0.1]} />
-        <meshStandardMaterial color={trimColor} roughness={0.3} metalness={0.3} />
-      </mesh>
-      <mesh position={[-(HW - 0.05), 0.2, 0]}>
-        <boxGeometry args={[0.1, 0.12, ROOM_D - 0.5]} />
-        <meshStandardMaterial color={trimColor} roughness={0.3} metalness={0.3} />
-      </mesh>
-      <mesh position={[HW - 0.05, 0.2, 0]}>
-        <boxGeometry args={[0.1, 0.12, ROOM_D - 0.5]} />
-        <meshStandardMaterial color={trimColor} roughness={0.3} metalness={0.3} />
-      </mesh>
+      {/* ============= BASEBOARD ============= */}
+      {[
+        [0, 0.15, -(HD - 0.05), W - 0.5, 0.1, 0.1],
+        [0, 0.15, HD - 0.05, W - 0.5, 0.1, 0.1],
+        [-(HW - 0.05), 0.15, 0, 0.1, 0.1, D - 0.5],
+        [HW - 0.05, 0.15, 0, 0.1, 0.1, D - 0.5],
+      ].map(([x, y, z, w, h, d], i) => (
+        <mesh key={`baseboard-${i}`} position={[x, y, z]}>
+          <boxGeometry args={[w, h, d]} />
+          <meshStandardMaterial color={trimGlow} roughness={0.25} metalness={0.4} />
+        </mesh>
+      ))}
     </group>
   )
 }
