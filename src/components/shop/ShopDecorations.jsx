@@ -1,6 +1,17 @@
 import { useMemo } from 'react'
 import { Html } from '@react-three/drei'
 
+function hexToRgb(hex) {
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
+  if (!result) return { r: 26, g: 26, b: 46 }
+  return { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) }
+}
+
+function darken(hex, pct) {
+  const { r, g, b } = hexToRgb(hex)
+  return `rgb(${Math.max(8, Math.round(r * (1 - pct)))}, ${Math.max(8, Math.round(g * (1 - pct)))}, ${Math.max(8, Math.round(b * (1 - pct)))})`
+}
+
 function Box({ position, size, color, emissive, emissiveIntensity }) {
   return (
     <mesh position={position}>
@@ -308,21 +319,43 @@ function ActiveEdgeDecorations({ color }) {
 }
 
 // ==========================================
+// CHECKOUT COUNTER (Rendered in every shop)
+// ==========================================
+function CheckoutCounter({ color }) {
+  return (
+    <group position={[-7, 0, 8]}>
+      {/* Counter body */}
+      <Box position={[0, 0.6, 0]} size={[2, 1.2, 0.8]} color={darken(color, 0.7)} roughness={0.4} metalness={0.2} />
+      {/* Counter top */}
+      <Box position={[0, 1.2, 0]} size={[2.2, 0.04, 1]} color={color} roughness={0.2} metalness={0.3} emissive={color} emissiveIntensity={0.05} />
+      {/* Cash register */}
+      <Box position={[-0.5, 1.35, -0.15]} size={[0.4, 0.25, 0.3]} color="#222" roughness={0.2} metalness={0.5} />
+      <Box position={[-0.5, 1.5, -0.15]} size={[0.25, 0.04, 0.2]} color="#111" roughness={0.1} metalness={0.6} />
+      {/* Card terminal */}
+      <Box position={[0.4, 1.3, -0.2]} size={[0.15, 0.1, 0.06]} color="#333" roughness={0.2} metalness={0.4} />
+      <Box position={[0.4, 1.33, -0.23]} size={[0.1, 0.06, 0.01]} color="#4488ff" roughness={0.1} />
+    </group>
+  )
+}
+
+// ==========================================
 // DECORATIONS SELECTOR
 // ==========================================
 export function ShopDecorations({ shopName, shopColor }) {
-  switch (shopName) {
-    case 'TechVault':
-      return <TechVaultDecorations color={shopColor} />
-    case 'StyleHaven':
-      return <StyleHavenDecorations color={shopColor} />
-    case 'PageTurner':
-      return <PageTurnerDecorations color={shopColor} />
-    case 'NestCraft':
-      return <NestCraftDecorations color={shopColor} />
-    case 'ActiveEdge':
-      return <ActiveEdgeDecorations color={shopColor} />
-    default:
-      return null
-  }
+  const decor = (() => {
+    switch (shopName) {
+      case 'TechVault': return <TechVaultDecorations color={shopColor} />
+      case 'StyleHaven': return <StyleHavenDecorations color={shopColor} />
+      case 'PageTurner': return <PageTurnerDecorations color={shopColor} />
+      case 'NestCraft': return <NestCraftDecorations color={shopColor} />
+      case 'ActiveEdge': return <ActiveEdgeDecorations color={shopColor} />
+      default: return null
+    }
+  })()
+  return (
+    <group>
+      {decor}
+      <CheckoutCounter color={shopColor} />
+    </group>
+  )
 }

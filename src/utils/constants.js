@@ -11,6 +11,13 @@ export const SHELF_POSITIONS = {
   8: [-6, 1.3, 0],
 }
 
+export const BOTTOM_SHELF_POSITIONS = {
+  9:  [-6, 0.45, -8],
+  10: [0, 0.45, -8],
+  11: [6, 0.45, -8],
+  12: [-6, 0.45, 0],
+}
+
 export const ORDER_STATUS_LABELS = {
   confirmed: 'Confirmed',
   processing: 'Processing',
