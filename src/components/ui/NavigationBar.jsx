@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { CartIcon } from '@/components/ui/CartIcon'
 
@@ -19,6 +19,10 @@ export function NavigationBar() {
           <span className="text-xs bg-indigo-600/30 text-indigo-300 px-2 py-0.5 rounded-full font-medium">
             Beta
           </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Link to="/profile/orders" className="text-xs text-gray-500 hover:text-gray-300 transition-colors">My Orders</Link>
         </div>
 
         <div className="flex items-center gap-4">
