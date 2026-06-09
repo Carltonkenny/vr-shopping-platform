@@ -40,6 +40,7 @@ export async function createOrder(orderData, cartItems) {
 
   if (itemsError) {
     console.error('[createOrder items]', itemsError.message)
+    await supabase.from('orders').delete().eq('id', order.id)
     throw new Error(itemsError.message)
   }
 

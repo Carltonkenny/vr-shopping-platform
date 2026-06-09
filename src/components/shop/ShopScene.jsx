@@ -103,7 +103,7 @@ function ShopContents({ shopColor, products, shopName, shopTheme }) {
         <ProductOnShelf key={product.id} product={product} shopTheme={shopTheme} />
       ))}
 
-      <OrbitControls enablePan={true} enableZoom={true} maxPolarAngle={Math.PI / 2.3} minDistance={3} maxDistance={15} target={[0, 2.5, -4]} dampingFactor={0.06} minPolarAngle={0.3} />
+      <OrbitControls enablePan={true} enableZoom={true} maxPolarAngle={Math.PI / 2.3} minDistance={1} maxDistance={15} target={[0, 2.5, -4]} dampingFactor={0.06} minPolarAngle={0.3} />
       <EffectComposer multisampling={0}>
         <Bloom luminanceThreshold={0.35} luminanceSmoothing={0.85} intensity={0.5} radius={0.5} mipmapBlur />
         <BrightnessContrast brightness={0.08} contrast={0.12} />

@@ -2,11 +2,11 @@ import { create } from 'zustand'
 
 export const useUiStore = create((set) => ({
   isCartOpen: false,
-  selectedProductId: null,
+  selectedProduct: null,
 
   toggleCart: () => set((state) => ({ isCartOpen: !state.isCartOpen })),
 
-  setSelectedProduct: (productId) => set({ selectedProductId: productId }),
+  setSelectedProduct: (product) => set({ selectedProduct: product }),
 
-  clearSelectedProduct: () => set({ selectedProductId: null }),
+  clearSelectedProduct: () => set({ selectedProduct: null }),
 }))

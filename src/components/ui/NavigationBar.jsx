@@ -8,7 +8,11 @@ export function NavigationBar() {
   const navigate = useNavigate()
 
   const handleLogout = async () => {
-    await signOut()
+    try {
+      await signOut()
+    } catch {
+      // signOut failed silently — user can retry
+    }
     navigate('/login')
   }
 

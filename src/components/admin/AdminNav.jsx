@@ -6,7 +6,11 @@ export function AdminNav() {
   const navigate = useNavigate()
 
   const handleLogout = async () => {
-    await signOut()
+    try {
+      await signOut()
+    } catch {
+      // signOut failed silently
+    }
     navigate('/login')
   }
 

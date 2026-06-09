@@ -39,10 +39,6 @@ function FloatingModel({ children }) {
   return <group ref={ref}>{children}</group>
 }
 
-function m(color, roughness, metalness) {
-  return <meshStandardMaterial color={color} roughness={roughness ?? 0.3} metalness={metalness ?? 0} />
-}
-
 function BoxMesh({ position, size, color, roughness, metalness }) {
   return <mesh position={position}><boxGeometry args={size} /><meshStandardMaterial color={color} roughness={roughness ?? 0.3} metalness={metalness ?? 0} /></mesh>
 }

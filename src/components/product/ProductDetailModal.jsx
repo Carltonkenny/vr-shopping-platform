@@ -3,7 +3,7 @@ import { useUiStore } from '@/store/uiStore'
 import { formatCurrency } from '@/utils/formatCurrency'
 
 export function ProductDetailModal() {
-  const selectedProduct = useUiStore((state) => state.selectedProductId)
+  const selectedProduct = useUiStore((state) => state.selectedProduct)
   const clearSelectedProduct = useUiStore((state) => state.clearSelectedProduct)
   const addItem = useCartStore((state) => state.addItem)
 

@@ -77,8 +77,8 @@ export function validateProductForm(formData) {
     errors.stock = 'Stock must be 0 or greater'
   }
 
-  if (!formData.shelfPosition || formData.shelfPosition < 1 || formData.shelfPosition > 8) {
-    errors.shelfPosition = 'Shelf position must be between 1 and 8'
+  if (!formData.shelfPosition || formData.shelfPosition < 1 || formData.shelfPosition > 12) {
+    errors.shelfPosition = 'Shelf position must be between 1 and 12'
   }
 
   return errors

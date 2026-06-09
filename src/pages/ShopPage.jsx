@@ -19,6 +19,14 @@ export default function ShopPage() {
 
   const shop = shops.find((s) => s.id === shopId)
 
+  if (shopsError || productsError) {
+    return (
+      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
+        <ErrorMessage message={shopsError?.message || productsError?.message} />
+      </div>
+    )
+  }
+
   if (!shop && !shopsLoading) {
     return (
       <div className="min-h-screen bg-gray-950 flex flex-col items-center justify-center">
@@ -32,14 +40,6 @@ export default function ShopPage() {
     return (
       <div className="min-h-screen bg-gray-950 flex items-center justify-center">
         <LoadingSpinner />
-      </div>
-    )
-  }
-
-  if (shopsError || productsError) {
-    return (
-      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-        <ErrorMessage message={shopsError?.message || productsError?.message} />
       </div>
     )
   }

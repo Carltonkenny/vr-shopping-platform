@@ -36,6 +36,10 @@ export default function CheckoutPage() {
 
   const handleSubmit = async (formData) => {
     setError('')
+    if (!user) {
+      setError('Your session has expired. Please sign in again.')
+      return
+    }
     setIsSubmitting(true)
 
     try {

@@ -85,7 +85,7 @@ export default function OrderConfirmationPage() {
         <div className="bg-gray-900 border border-gray-800 rounded-xl p-6 mb-6">
           <h2 className="text-lg font-semibold text-white mb-4">Items Ordered</h2>
           <div className="space-y-3">
-            {order.order_items.map((item, index) => (
+            {(order.order_items || []).map((item, index) => (
               <div key={index} className="flex justify-between text-sm">
                 <span className="text-gray-300">
                   {item.product_name}

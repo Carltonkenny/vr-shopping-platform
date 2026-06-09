@@ -78,8 +78,8 @@ function ProductFormModal({ product, shops, onClose, onSave, isSaving }) {
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-300 mb-1">Shelf Position (1-8)</label>
-            <input type="number" min={1} max={8} value={shelfPosition} onChange={(e) => setShelfPosition(e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm" />
+            <label className="block text-sm font-medium text-gray-300 mb-1">Shelf Position (1-12)</label>
+            <input type="number" min={1} max={12} value={shelfPosition} onChange={(e) => setShelfPosition(e.target.value)} className="w-full px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-white text-sm" />
             {errors.shelfPosition && <p className="text-red-400 text-xs mt-1">{errors.shelfPosition}</p>}
           </div>
           <div>
