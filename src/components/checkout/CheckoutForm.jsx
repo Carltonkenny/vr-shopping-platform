@@ -16,7 +16,8 @@ export function CheckoutForm({ onSubmit, isLoading }) {
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: '' }))
   }
 
-  const handleSubmit = () => {
+  const handleSubmit = (e) => {
+    e.preventDefault()
     const validationErrors = validateCheckoutForm(formData)
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors)
@@ -31,7 +32,7 @@ export function CheckoutForm({ onSubmit, isLoading }) {
     }`
 
   return (
-    <div className="bg-gray-900 border border-gray-800 rounded-xl p-6">
+    <form onSubmit={handleSubmit} className="bg-gray-900 border border-gray-800 rounded-xl p-6">
       <h2 className="text-lg font-semibold text-white mb-6">Shipping Details</h2>
       <div className="space-y-4">
         <div>
@@ -97,13 +98,13 @@ export function CheckoutForm({ onSubmit, isLoading }) {
         </div>
 
         <button
-          onClick={handleSubmit}
+          type="submit"
           disabled={isLoading}
           className="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed mt-2"
         >
           {isLoading ? 'Processing...' : 'Confirm Purchase'}
         </button>
       </div>
-    </div>
+    </form>
   )
 }

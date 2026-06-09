@@ -1,4 +1,12 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, useMemo } from 'react'
+
+const THEME_COLORS = {
+  'Electronics & Gadgets': '#4488ff',
+  'Fashion & Clothing': '#ff4488',
+  'Books & Stationery': '#e8a838',
+  'Home & Furniture': '#8B4513',
+  'Sports & Fitness': '#44bb66',
+}
 import { Html } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useUiStore } from '@/store/uiStore'
@@ -149,7 +157,7 @@ export function ProductOnShelf({ product, shopTheme }) {
   return (
     <group>
       {/* 3D display pedestal with glow */}
-      <ProductPedestal position={position} color={shopTheme?.includes('Electronics') ? '#4488ff' : shopTheme?.includes('Fashion') ? '#ff4488' : shopTheme?.includes('Books') ? '#e8a838' : shopTheme?.includes('Home') ? '#8B4513' : '#44bb66'} isHovered={isHovered} />
+      <ProductPedestal position={position} color={THEME_COLORS[shopTheme] ?? '#44bb66'} isHovered={isHovered} />
 
       {/* Product 3D model */}
       <group position={[position[0], position[1] + 0.04, position[2]]}>

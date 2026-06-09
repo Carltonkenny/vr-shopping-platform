@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { useOrders } from '@/hooks/useOrders'
 import { NavigationBar } from '@/components/ui/NavigationBar'
@@ -14,6 +15,7 @@ export default function OrderHistoryPage() {
     <div className="min-h-screen bg-gray-950">
       <NavigationBar />
       <div className="max-w-4xl mx-auto px-6 py-10">
+        <Link to="/lobby" className="text-gray-400 hover:text-white text-sm inline-block mb-6">&larr; Back to Mall</Link>
         <h1 className="text-2xl font-bold text-white mb-8">My Orders</h1>
 
         {isLoading && <LoadingSpinner />}

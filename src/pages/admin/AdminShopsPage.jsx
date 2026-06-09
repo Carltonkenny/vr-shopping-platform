@@ -67,6 +67,16 @@ export default function AdminShopsPage() {
   const [showForm, setShowForm] = useState(false)
   const [editingShop, setEditingShop] = useState(null)
 
+  const handleDelete = (shopId) => {
+    if (window.confirm('Deactivate this shop? It will be hidden from users.')) {
+      updateShop({ shopId, updates: { is_active: false } })
+    }
+  }
+
+  const handleReactivate = (shopId) => {
+    updateShop({ shopId, updates: { is_active: true } })
+  }
+
   if (isLoading) {
     return <div className="flex min-h-screen bg-gray-950"><AdminNav /><div className="flex-1"><LoadingSpinner /></div></div>
   }
@@ -93,6 +103,11 @@ export default function AdminShopsPage() {
         </div>
 
         <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+          {shops.length === 0 ? (
+            <div className="p-12 text-center">
+              <p className="text-gray-500">No shops yet. Click "Add Shop" to create one.</p>
+            </div>
+          ) : (
           <table className="w-full text-sm text-left">
             <thead>
               <tr className="text-gray-500 border-b border-gray-800">
@@ -133,12 +148,16 @@ export default function AdminShopsPage() {
                       >
                         {shop.is_active ? 'Deactivate' : 'Activate'}
                       </button>
+                      {!shop.is_active && (
+                        <button onClick={() => handleDelete(shop.id)} className="text-xs text-red-400 hover:text-red-300">Delete</button>
+                      )}
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          )}
         </div>
       </div>
 

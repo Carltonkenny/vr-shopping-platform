@@ -69,15 +69,16 @@ export async function createShop(shopData) {
  * @returns {Promise<Object>} Updated shop record
  */
 export async function updateShop(shopId, updates) {
+  const payload = {}
+  if (updates.name !== undefined) payload.name = updates.name
+  if (updates.theme !== undefined) payload.theme = updates.theme
+  if (updates.description !== undefined) payload.description = updates.description
+  if (updates.color !== undefined) payload.color = updates.color
+  if (updates.is_active !== undefined) payload.is_active = updates.is_active
+
   const { data, error } = await supabase
     .from('shops')
-    .update({
-      name: updates.name,
-      theme: updates.theme,
-      description: updates.description,
-      color: updates.color,
-      is_active: updates.is_active,
-    })
+    .update(payload)
     .eq('id', shopId)
     .select('id, name, theme, description, color, is_active')
     .single()

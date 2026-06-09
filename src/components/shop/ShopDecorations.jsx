@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Html } from '@react-three/drei'
 
 function Box({ position, size, color, emissive, emissiveIntensity }) {
@@ -159,17 +160,20 @@ function StyleHavenDecorations({ color }) {
 // PAGETURNER — Books & Stationery
 // ==========================================
 function PageTurnerDecorations({ color }) {
-  const bookColors = ['#c0392b', '#2980b9', '#27ae60', '#f39c12', '#8e44ad', '#e74c3c', '#1abc9c', '#d35400', '#2c3e50', '#e67e22']
-  const books = []
-  for (let row = 0; row < 3; row++) {
-    for (let col = 0; col < 12; col++) {
-      books.push({
-        position: [-5.5 + col * 1, 1.8 - row * 0.6, -8.5],
-        size: [0.15, 0.5 + Math.random() * 0.3, 0.35],
-        color: bookColors[(row * 12 + col) % bookColors.length],
-      })
+  const bookColors = useMemo(() => ['#c0392b', '#2980b9', '#27ae60', '#f39c12', '#8e44ad', '#e74c3c', '#1abc9c', '#d35400', '#2c3e50', '#e67e22'], [])
+  const books = useMemo(() => {
+    const b = []
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 12; col++) {
+        b.push({
+          position: [-5.5 + col * 1, 1.8 - row * 0.6, -8.5],
+          size: [0.15, 0.5 + (Math.sin(row * 7 + col * 3) * 0.15 + 0.15), 0.35],
+          color: bookColors[(row * 12 + col) % bookColors.length],
+        })
+      }
     }
-  }
+    return b
+  }, [bookColors])
 
   return (
     <group>

@@ -7,14 +7,15 @@ function hexToRgb(hex) {
   return { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) }
 }
 
-function darken(hex, amt) {
+function darken(hex, pct) {
   const { r, g, b } = hexToRgb(hex)
-  return `rgb(${Math.max(0, r - amt)}, ${Math.max(0, g - amt)}, ${Math.max(0, b - amt)})`
+  const f = 1 - pct
+  return `rgb(${Math.max(8, Math.round(r * f))}, ${Math.max(8, Math.round(g * f))}, ${Math.max(8, Math.round(b * f))})`
 }
 
-function lighten(hex, amt) {
+function lighten(hex, pct) {
   const { r, g, b } = hexToRgb(hex)
-  return `rgb(${Math.min(255, r + amt)}, ${Math.min(255, g + amt)}, ${Math.min(255, b + amt)})`
+  return `rgb(${Math.min(255, Math.round(r + (255 - r) * pct))}, ${Math.min(255, Math.round(g + (255 - g) * pct))}, ${Math.min(255, Math.round(b + (255 - b) * pct))})`
 }
 
 function WallPanel({ position, size, color }) {
@@ -54,11 +55,11 @@ export function ShopEnvironment({ shopColor }) {
   const W = 20; const D = 22; const H = 10
   const HW = W / 2; const HD = D / 2
 
-  const wallBase = useMemo(() => darken(shopColor, 60), [shopColor])
-  const wallPanel = useMemo(() => darken(shopColor, 90), [shopColor])
-  const trimGlow = useMemo(() => lighten(shopColor, 80), [shopColor])
-  const floorA = useMemo(() => darken(shopColor, 80), [shopColor])
-  const floorB = useMemo(() => darken(shopColor, 50), [shopColor])
+  const wallBase = useMemo(() => darken(shopColor, 0.7), [shopColor])
+  const wallPanel = useMemo(() => darken(shopColor, 0.85), [shopColor])
+  const trimGlow = useMemo(() => lighten(shopColor, 0.6), [shopColor])
+  const floorA = useMemo(() => darken(shopColor, 0.75), [shopColor])
+  const floorB = useMemo(() => darken(shopColor, 0.55), [shopColor])
 
   const tiles = useMemo(() => {
     const t = []

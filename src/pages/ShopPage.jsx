@@ -3,9 +3,9 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { ShopScene } from '@/components/shop/ShopScene'
 import { ProductDetailModal } from '@/components/product/ProductDetailModal'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
-import { CartDrawer } from '@/components/cart/CartDrawer'
 import { CartIcon } from '@/components/ui/CartIcon'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
+import { ErrorMessage } from '@/components/ui/ErrorMessage'
 import { useShops } from '@/hooks/useShops'
 import { useProducts } from '@/hooks/useProducts'
 import { useShopStore } from '@/store/shopStore'
@@ -13,16 +13,33 @@ import { useShopStore } from '@/store/shopStore'
 export default function ShopPage() {
   const { shopId } = useParams()
   const navigate = useNavigate()
-  const { shops } = useShops()
-  const { products, isLoading: productsLoading } = useProducts(shopId)
+  const { shops, isLoading: shopsLoading, error: shopsError } = useShops()
+  const { products, isLoading: productsLoading, error: productsError } = useProducts(shopId)
   const exitShop = useShopStore((state) => state.exitShop)
 
   const shop = shops.find((s) => s.id === shopId)
+
+  if (!shop && !shopsLoading) {
+    return (
+      <div className="min-h-screen bg-gray-950 flex flex-col items-center justify-center">
+        <p className="text-gray-400 text-lg mb-2">Shop not found</p>
+        <button onClick={() => navigate('/lobby')} className="text-indigo-400 hover:text-indigo-300 text-sm">Return to Mall</button>
+      </div>
+    )
+  }
 
   if (!shop) {
     return (
       <div className="min-h-screen bg-gray-950 flex items-center justify-center">
         <LoadingSpinner />
+      </div>
+    )
+  }
+
+  if (shopsError || productsError) {
+    return (
+      <div className="min-h-screen bg-gray-950 flex items-center justify-center">
+        <ErrorMessage message={shopsError?.message || productsError?.message} />
       </div>
     )
   }
@@ -50,7 +67,6 @@ export default function ShopPage() {
         <CartIcon />
       </div>
 
-      <CartDrawer />
       <ProductDetailModal />
 
       <ErrorBoundary>

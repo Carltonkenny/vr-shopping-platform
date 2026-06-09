@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/hooks/useAuth'
 import { useCartStore } from '@/store/cartStore'
 import { createOrder } from '@/services/orderService'
@@ -13,6 +14,7 @@ export default function CheckoutPage() {
   const items = useCartStore((state) => state.items)
   const total = useCartStore((state) => state.total)
   const clearCart = useCartStore((state) => state.clearCart)
+  const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -51,6 +53,7 @@ export default function CheckoutPage() {
       )
 
       clearCart()
+      queryClient.invalidateQueries({ queryKey: ['orders'] })
       navigate(`/order/${order.id}`)
     } catch (err) {
       setError(err.message)
@@ -63,6 +66,7 @@ export default function CheckoutPage() {
     <div className="min-h-screen bg-gray-950">
       <NavigationBar />
       <div className="max-w-5xl mx-auto px-6 py-10">
+        <Link to="/lobby" className="text-gray-400 hover:text-white text-sm inline-block mb-6">&larr; Continue Shopping</Link>
         <h1 className="text-3xl font-bold text-white mb-8">Checkout</h1>
 
         {error && (

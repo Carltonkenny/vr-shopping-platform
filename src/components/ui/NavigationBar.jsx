@@ -1,6 +1,7 @@
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { CartIcon } from '@/components/ui/CartIcon'
+import { CartDrawer } from '@/components/cart/CartDrawer'
 
 export function NavigationBar() {
   const { user, signOut } = useAuth()
@@ -12,10 +13,11 @@ export function NavigationBar() {
   }
 
   return (
-    <nav className="bg-gray-900 border-b border-gray-800 px-6 py-3">
+    <>
+      <nav className="bg-gray-900 border-b border-gray-800 px-6 py-3">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="text-xl font-bold text-white">VR Shop</span>
+          <Link to="/lobby" className="text-xl font-bold text-white hover:text-indigo-300 transition-colors">VR Shop</Link>
           <span className="text-xs bg-indigo-600/30 text-indigo-300 px-2 py-0.5 rounded-full font-medium">
             Beta
           </span>
@@ -41,5 +43,7 @@ export function NavigationBar() {
         </div>
       </div>
     </nav>
+    <CartDrawer />
+    </>
   )
 }
