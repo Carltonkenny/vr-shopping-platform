@@ -81,7 +81,7 @@ function ShopContents({ shopColor, products, shopName, shopTheme }) {
 
   return (
     <>
-      <fog attach="fog" args={['#060610', 15, 40]} />
+      <fog attach="fog" args={['#0a0a15', 18, 42]} />
       <ambientLight intensity={profile.ambient} />
       <spotLight position={[0, 8.5, -4]} angle={0.7} penumbra={0.3} intensity={profile.spotIntensity} color={profile.spotColor} distance={22} />
       <pointLight position={[-8, 4, -5]} intensity={1} color={profile.accentColor} distance={16} />
@@ -117,10 +117,10 @@ export function ShopScene({ shopColor, products, shopName, shopTheme }) {
   return (
     <Canvas
       camera={{ position: [0, 4, 8], fov: 50 }}
-      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.4 }}
+      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.5 }}
       style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
     >
-      <color attach="background" args={['#060610']} />
+      <color attach="background" args={['#0a0a15']} />
       <ShopContents shopColor={shopColor} products={products} shopName={shopName} shopTheme={shopTheme} />
     </Canvas>
   )

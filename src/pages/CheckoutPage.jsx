@@ -12,7 +12,7 @@ import { NavigationBar } from '@/components/ui/NavigationBar'
 export default function CheckoutPage() {
   const { user } = useAuth()
   const items = useCartStore((state) => state.items)
-  const total = useCartStore((state) => state.total)
+  const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
   const clearCart = useCartStore((state) => state.clearCart)
   const queryClient = useQueryClient()
   const navigate = useNavigate()

@@ -40,11 +40,4 @@ export const useCartStore = create((set, get) => ({
   },
 
   clearCart: () => set({ items: [] }),
-
-  get total() {
-    return get().items.reduce(
-      (sum, item) => sum + item.product.price * item.quantity,
-      0
-    )
-  },
 }))

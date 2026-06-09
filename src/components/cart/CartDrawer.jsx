@@ -8,7 +8,7 @@ export function CartDrawer() {
   const isCartOpen = useUiStore((state) => state.isCartOpen)
   const toggleCart = useUiStore((state) => state.toggleCart)
   const items = useCartStore((state) => state.items)
-  const total = useCartStore((state) => state.total)
+  const total = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
   const navigate = useNavigate()
 
   if (!isCartOpen) return null
