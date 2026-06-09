@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { ShopScene } from '@/components/shop/ShopScene'
 import { ProductDetailModal } from '@/components/product/ProductDetailModal'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
+import { CartDrawer } from '@/components/cart/CartDrawer'
+import { CartIcon } from '@/components/ui/CartIcon'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useShops } from '@/hooks/useShops'
 import { useProducts } from '@/hooks/useProducts'
@@ -44,6 +46,11 @@ export default function ShopPage() {
         <span className="text-gray-500 text-xs ml-2">{shop.theme}</span>
       </div>
 
+      <div className="absolute top-4 right-4 z-10">
+        <CartIcon />
+      </div>
+
+      <CartDrawer />
       <ProductDetailModal />
 
       <ErrorBoundary>

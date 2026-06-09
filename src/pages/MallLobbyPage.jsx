@@ -1,5 +1,6 @@
 import { useShops } from '@/hooks/useShops'
 import { ShopCard } from '@/components/shop/ShopCard'
+import { CartDrawer } from '@/components/cart/CartDrawer'
 import { NavigationBar } from '@/components/ui/NavigationBar'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { ErrorMessage } from '@/components/ui/ErrorMessage'
@@ -10,6 +11,8 @@ export default function MallLobbyPage() {
   return (
     <div className="min-h-screen bg-gray-950">
       <NavigationBar />
+
+      <CartDrawer />
 
       <div className="max-w-7xl mx-auto px-6 py-10">
         <div className="mb-8">

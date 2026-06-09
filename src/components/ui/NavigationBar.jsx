@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
+import { CartIcon } from '@/components/ui/CartIcon'
 
 export function NavigationBar() {
   const { user, signOut } = useAuth()
@@ -21,6 +22,7 @@ export function NavigationBar() {
         </div>
 
         <div className="flex items-center gap-4">
+          <CartIcon />
           {user && (
             <span className="text-sm text-gray-400">
               {user.email}
