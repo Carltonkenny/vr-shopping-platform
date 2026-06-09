@@ -1,6 +1,7 @@
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, Html } from '@react-three/drei'
 import { ShopEnvironment } from './ShopEnvironment'
+import { ShopDecorations } from './ShopDecorations'
 import { ShelfUnit } from './ShelfUnit'
 import { ProductOnShelf } from '@/components/product/ProductOnShelf'
 
@@ -48,6 +49,7 @@ function ShopContents({ shopColor, products, shopName }) {
       <AccentLight position={[3.2, 5.05, 9]} color={shopColor} />
 
       <ShopEnvironment shopColor={shopColor} />
+      <ShopDecorations shopName={shopName} shopColor={shopColor} />
       <ShopSign name={shopName} color={shopColor} />
 
       <ShelfUnit position={[-5.5, 0, -7]} />
