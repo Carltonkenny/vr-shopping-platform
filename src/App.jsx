@@ -1,4 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
+import { useAuth } from '@/hooks/useAuth'
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { AdminRoute } from '@/components/auth/AdminRoute'
 import LoginPage from '@/pages/LoginPage'
@@ -13,12 +15,25 @@ import AdminShopsPage from '@/pages/admin/AdminShopsPage'
 import AdminProductsPage from '@/pages/admin/AdminProductsPage'
 import AdminOrdersPage from '@/pages/admin/AdminOrdersPage'
 
+function PublicRoute({ children }) {
+  const { user, isLoading } = useAuth()
+  if (isLoading) return <LoadingSpinner />
+  if (user) return <Navigate to="/lobby" replace />
+  return children
+}
+
+function HomeRedirect() {
+  const { user, isLoading } = useAuth()
+  if (isLoading) return <LoadingSpinner />
+  return <Navigate to={user ? '/lobby' : '/login'} replace />
+}
+
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/lobby" replace />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/" element={<HomeRedirect />} />
+      <Route path="/login" element={<PublicRoute><LoginPage /></PublicRoute>} />
+      <Route path="/register" element={<PublicRoute><RegisterPage /></PublicRoute>} />
       <Route path="/lobby" element={<ProtectedRoute><MallLobbyPage /></ProtectedRoute>} />
       <Route path="/shop/:shopId" element={<ProtectedRoute><ShopPage /></ProtectedRoute>} />
       <Route path="/checkout" element={<ProtectedRoute><CheckoutPage /></ProtectedRoute>} />
