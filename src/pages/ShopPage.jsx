@@ -55,7 +55,7 @@ export default function ShopPage() {
 
       <ErrorBoundary>
         <Suspense fallback={<LoadingSpinner />}>
-          <ShopScene shopColor={shop.color} products={productsLoading ? [] : products} />
+          <ShopScene shopColor={shop.color} shopName={shop.name} products={productsLoading ? [] : products} />
         </Suspense>
       </ErrorBoundary>
     </div>
